@@ -1,0 +1,98 @@
+saas-architecture-reference/
+├── README.md                   # 🎯 CTO-targeted architecture showcase
+├── QUICKSTART.md              # 🚀 Quick start guide
+├── package.json
+├── tsconfig.json
+├── jest.config.js
+├── .env.example
+├── .gitignore
+│
+├── src/
+│   │
+│   ├── domain/                           # 💎 ENTERPRISE BUSINESS RULES
+│   │   ├── entities/
+│   │   │   └── Task.ts                   # Rich domain entity with business methods
+│   │   ├── repositories/
+│   │   │   └── ITaskRepository.ts        # Repository interface (Port)
+│   │   └── exceptions/
+│   │       ├── DomainException.ts
+│   │       ├── ValidationException.ts
+│   │       └── NotFoundException.ts
+│   │
+│   ├── application/                      # ⚙️ APPLICATION BUSINESS RULES
+│   │   ├── use-cases/
+│   │   │   └── CreateTaskUseCase.ts      # ⭐ SHOWCASE: DI, validation, error handling
+│   │   ├── dtos/
+│   │   │   ├── CreateTaskDTO.ts          # Input contract
+│   │   │   └── TaskResponseDTO.ts        # Output contract
+│   │   └── validators/
+│   │       └── TaskValidator.ts          # Input validation
+│   │
+│   ├── infrastructure/                   # 🔧 FRAMEWORKS & DRIVERS
+│   │   ├── persistence/
+│   │   │   └── sequelize/
+│   │   │       ├── config/
+│   │   │       │   └── database.ts       # Sequelize configuration
+│   │   │       ├── models/
+│   │   │       │   └── TaskModel.ts      # ORM model (separate from domain)
+│   │   │       └── repositories/
+│   │   │           └── SequelizeTaskRepository.ts  # Concrete implementation (Adapter)
+│   │   └── di/
+│   │       └── container.ts              # Dependency injection container
+│   │
+│   ├── presentation/                     # 📊 INTERFACE ADAPTERS
+│   │   ├── http/
+│   │   │   ├── controllers/
+│   │   │   │   └── TaskController.ts     # Thin controller, delegates to use cases
+│   │   │   ├── routes/
+│   │   │   │   └── task.routes.ts        # Express route definitions
+│   │   │   ├── middlewares/
+│   │   │   │   ├── errorHandler.ts       # Maps domain exceptions → HTTP responses
+│   │   │   │   └── validateRequest.ts    # Request validation middleware
+│   │   │   └── responses/
+│   │   │       └── ApiResponse.ts        # Standardized API response format
+│   │   └── app.ts                        # Express application setup
+│   │
+│   └── index.ts                          # Application entry point
+│
+└── tests/
+    ├── unit/
+    │   └── use-cases/
+    │       └── CreateTaskUseCase.test.ts # 17 comprehensive test cases
+    └── mocks/
+        └── MockTaskRepository.ts         # In-memory repository for testing
+
+
+ARCHITECTURE LAYERS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💎 DOMAIN (Core)
+   - Entities: Task
+   - Repositories: ITaskRepository (interface)
+   - Exceptions: Domain-specific errors
+   - Dependencies: NONE (pure TypeScript)
+
+⚙️ APPLICATION  
+   - Use Cases: CreateTaskUseCase
+   - DTOs: CreateTaskDTO, TaskResponseDTO
+   - Validators: TaskValidator
+   - Dependencies: domain/
+
+🔧 INFRASTRUCTURE
+   - Repositories: SequelizeTaskRepository
+   - Database: Sequelize + PostgreSQL
+   - DI Container: Wires dependencies
+   - Dependencies: domain/ (implements interfaces)
+
+📊 PRESENTATION
+   - Controllers: TaskController
+   - Routes: Express routing
+   - Middlewares: Error handling, validation
+   - Dependencies: application/, infrastructure/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+DEPENDENCY FLOW: Presentation → Application → Domain ← Infrastructure
+
+KEY INSIGHT: All dependencies point INWARD toward the domain.
+The domain has NO dependencies on frameworks, databases, or external systems.
